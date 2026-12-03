@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),E=require('./engine.js');
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../engine.js');
 test('requires a real goal and supported duration',()=>{const s=E.state();assert.equal(E.begin(s,'x',25,0,'a'),s);assert.equal(E.begin(s,'Math',2,0,'a'),s);assert.equal(E.begin(s,'Math',25,0,'a').active.phase,'running')});
 test('timer resumes after reload using elapsed clock time',()=>{const s=E.begin(E.state(),'Math',5,0,'a');assert.equal(E.remaining(E.restore(JSON.stringify(s)),60000),240000);assert.equal(E.tick(s,300000).active.phase,'recall')});
 test('pause freezes time and resume preserves remaining duration',()=>{const s=E.begin(E.state(),'Math',5,0,'a'),p=E.toggle(s,60000);assert.equal(E.remaining(E.restore(JSON.stringify(p)),500000),240000);const r=E.toggle(p,500000);assert.equal(E.tick(r,740000).active.phase,'recall')});
