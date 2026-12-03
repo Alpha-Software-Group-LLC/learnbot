@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert/strict'), fs=require('node:fs'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../account.html'),'utf8');
+const helper=src.slice(src.indexOf('function googleAuthMessage'),src.indexOf('async function signInWithGoogle'));
+const {ensureGoogleProfile,googleAuthMessage}=new Function(helper+'\nreturn {ensureGoogleProfile,googleAuthMessage}')();
+const user={uid:'stable-id',email:'qa@example.invalid'};
+test('new identity alone can provision',async()=>{let flag;assert.equal(await ensureGoogleProfile({user,additionalUserInfo:{isNewUser:true}},async(u,n)=>{assert.equal(u.uid,user.uid);flag=n;return 'created'}),'created');assert.equal(flag,true)});
+test('returning profile and UID are reused',async()=>{assert.equal(await ensureGoogleProfile({user,additionalUserInfo:{isNewUser:false}},async(u,n)=>{assert.equal(n,false);assert.equal(u.uid,user.uid);return 'existing'}),'existing')});
+test('missing old or unknown identity never provisions',async()=>{for(const r of [{user},{user,additionalUserInfo:{isNewUser:false}}]) await assert.rejects(ensureGoogleProfile(r,async(u,n)=>{assert.equal(n,false);return 'missing'}),{code:'learnbot/profile-missing'})});
+test('missing provider user rejects before a write',async()=>{await assert.rejects(ensureGoogleProfile({},async()=>assert.fail('attempted write')),{code:'learnbot/profile-unavailable'})});
+test('provider collision routes users to their original method',()=>{assert.match(googleAuthMessage('auth/account-exists-with-different-credential'),/original method/);assert.match(googleAuthMessage('auth/popup-blocked'),/use email instead/)});
+test('existing email and Google entry points remain present',()=>{assert.match(src,/onClick=\{signInWithGoogle\}/);assert.match(src,/isLogin\?login\(\):signup\(\)/);assert.match(src,/auth.signInWithEmailAndPassword/);assert.match(src,/Forgot password\?/);});
