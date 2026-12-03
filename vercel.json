@@ -16,6 +16,14 @@
       "dest": "/api/$1"
     },
     {
+      "src": "/account/?",
+      "dest": "/account.html"
+    },
+    {
+      "src": "/(style\\.css|engine\\.js|app\\.js|sw\\.js|manifest\\.webmanifest|icons/learnbot-(?:192|512)\\.png)",
+      "dest": "/$1"
+    },
+    {
       "src": "/(.*)",
       "dest": "/index.html"
     }
