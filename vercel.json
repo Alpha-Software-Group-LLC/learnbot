@@ -20,7 +20,22 @@
       "dest": "/account.html"
     },
     {
-      "src": "/(style\\.css|engine\\.js|app\\.js|sw\\.js|manifest\\.webmanifest|icons/learnbot-(?:192|512)\\.png)",
+      "src": "/study",
+      "status": 308,
+      "headers": {
+        "Location": "/study/"
+      }
+    },
+    {
+      "src": "/study/",
+      "dest": "/study/index.html"
+    },
+    {
+      "src": "/study/(style\\.css|paper\\.css|engine\\.js|app\\.js|sw\\.js|manifest\\.webmanifest|icons/learnbot-(?:192|512)\\.png)",
+      "dest": "/study/$1"
+    },
+    {
+      "src": "/(landing\\.css|sw\\.js|brand/learnbot-logo\\.jpg)",
       "dest": "/$1"
     },
     {
