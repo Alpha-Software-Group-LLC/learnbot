@@ -1,8 +1,8 @@
 const {readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const {createContext,runInContext}=require('node:vm');
-const E=require('../engine.js'),assert=require('node:assert/strict'),test=require('node:test');
-const html=readFileSync(resolve(__dirname,'../index.html'),'utf8'), js=readFileSync(resolve(__dirname,'../app.js'),'utf8');
+const E=require('../study/engine.js'),assert=require('node:assert/strict'),test=require('node:test');
+const html=readFileSync(resolve(__dirname,'../study/index.html'),'utf8'), js=readFileSync(resolve(__dirname,'../study/app.js'),'utf8');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 function makeUI(shared=new Map(),now=0,hash=''){
  const listeners={};const els={};

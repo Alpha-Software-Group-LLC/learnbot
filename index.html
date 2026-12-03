@@ -1,23 +1,52 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d17"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/learnbot-192.png" type="image/png"><link rel="apple-touch-icon" href="./icons/learnbot-192.png"><script>(()=>{const q=new URLSearchParams(location.search);if(["ref","payment","popup","orgInvite"].some(k=>q.has(k))) location.replace("/account"+location.search+location.hash)})();</script><title>LearnBot — Focus. Learn. Level Up.</title><link rel="stylesheet" href="./style.css"><script defer src="./engine.js"></script><script defer src="./app.js"></script></head><body><a class="skip" href="#main">Skip to main content</a>
-<header class="shell top"><a class="logo" href="#focus" aria-label="LearnBot focus"><span class="bot" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><rect x="7" y="10" width="22" height="17" rx="5" stroke="currentColor" stroke-width="2.4"/><path d="M18 10V5M4 17v6m28-6v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="18.5" r="1.8" fill="currentColor"/><circle cx="22" cy="18.5" r="1.8" fill="currentColor"/><path d="M16 23h4" stroke="currentColor" stroke-linecap="round"/></svg></span><span>Learn<span class="cyan">Bot</span></span></a>
-<nav aria-label="Sections"><a href="#focus" data-tab="focus" aria-current="page">Focus</a><a href="#learn" data-tab="learn">Learn</a><a href="#progress" data-tab="progress">Progress</a></nav><a class="link-button" href="/account#signup-section">Account</a><span id="header-level" class="level-chip">LEVEL 01</span></header>
-<main id="main" class="shell"><div id="receipt" class="receipt" role="status" hidden></div>
-<section id="focus" class="screen">
-<div class="intro"><div class="eyebrow"><span></span> YOUR STUDY CONTROL ROOM</div><h1>Focus. Learn. <em>Level Up.</em></h1><p>Pick one thing to understand. Protect a block of time. Then prove what stuck.</p></div>
-<div class="columns"><section class="card objective"><div class="card-kicker">SESSION BRIEF</div><h2>Make it count.</h2><p>A specific goal gives you something to recall at the end.</p>
-<label for="goal">What are you studying?</label><input id="goal" type="text" maxlength="120" placeholder="e.g. Explain how spaced repetition works" autocomplete="off"><div class="suggestions" id="suggestions"><button data-goal="Explain how spaced repetition works">Spaced repetition</button><button data-goal="Solve two practice problems without notes">Practice problems</button></div>
-<fieldset><legend>Focus duration</legend><div class="durations" id="durations"><button data-min="5">5m</button><button data-min="15">15m</button><button data-min="25" aria-pressed="true">25m</button><button data-min="50">50m</button></div></fieldset>
-<div class="mini-rule"><span>✦</span><p><strong>Earn XP for finishing,</strong> not just starting. Complete the timer and write a short recall before a session counts.</p></div></section>
-<section class="card timer-card" aria-label="Focus timer"><div class="timer-top"><div class="card-kicker">FOCUS ENGINE</div><span id="timer-badge" class="status">● READY</span></div><div class="ring">
-<svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="103" class="ring-bg"/><circle cx="120" cy="120" r="103" class="ring-fill" id="ring-fill" pathLength="100"/><circle cx="120" cy="120" r="91" class="ring-inside"/></svg>
-<div class="ring-number"><span id="time" role="timer" aria-live="off">25:00</span><span id="timer-caption">MINUTES OF FOCUS</span></div></div>
-<button type="button" id="start" class="primary">Start focus</button><button type="button" id="cancel" class="text-button" hidden>Discard session</button><button type="button" id="demo" class="text-button">Try a 15-sec demo · no XP</button><p id="focus-message" class="msg" role="status"></p></section></div>
-</section>
-<section id="learn" class="screen" hidden><div class="intro"><div class="eyebrow"><span></span> ACTIVE RECALL</div><h1>Make it <em>stick.</em></h1><p>Your brain gets stronger when you retrieve the idea, not when you reread it.</p></div>
-<section class="card recall-panel" id="recall-panel" hidden><div class="card-kicker">SESSION RECALL</div><h2 id="recall-title">What can you retrieve?</h2><p id="recall-goal"></p><label for="prompt">Prompt</label><select id="prompt"><option>Explain the idea in your own words.</option><option>Give an example without checking your notes.</option><option>What still confuses you, and how will you test it?</option></select><label for="reflection">Your recall</label><textarea id="reflection" maxlength="500" rows="4" placeholder="Write at least four words or one short thought."></textarea><button id="save" class="primary">Save session</button><p class="msg" id="learn-message" role="status"></p></section>
-<section class="card recall-panel" id="learn-empty"><div class="card-kicker">FOCUS → RECALL → XP</div><h2>One thought beats a blank log.</h2><p>Finish a focus timer to unlock your recall. You can practice with these starter cards right now.</p><a href="#focus" class="link-button">Go to focus</a></section>
-<section class="card deck"><div class="card-kicker">QUICK RECALL DECK</div><h2>Study smarter.</h2><p id="deck-question"></p><button id="reveal" class="link-button">Reveal answer</button><p id="deck-answer" hidden></p><button id="deck-next" class="text-button">Next card</button></section></section>
-<section id="progress" class="screen" hidden><div class="intro"><div class="eyebrow"><span></span> YOUR STUDY RECORD</div><h1>Progress <em>you earned.</em></h1><p>Every saved session represents focused time and something you recalled.</p></div>
-<section class="card progress-card"><div class="timer-top"><div class="card-kicker">LEVEL PROGRESS</div><strong id="xp-total">0 XP</strong></div><h2 id="level-display">Level 1</h2><progress id="level-bar" value="0" max="100" aria-label="XP toward next level"></progress><p id="next-level">100 XP until the next level</p><div id="stats" class="stats"></div></section>
-<section class="card history-card"><div class="card-kicker">SESSION LOG</div><h2>Study history.</h2><div id="history"></div></section></section>
-</main><footer class="shell footer"><span>LearnBot • Alpha Software Group</span><span id="storage-note">Device-only storage · no account needed</span></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f9fc">
+<meta name="description" content="Start a focused study session, recall what you learned, and build a record of real progress with LearnBot.">
+<title>LearnBot | A better way to study</title>
+<link rel="icon" href="/brand/learnbot-logo.jpg" type="image/jpeg">
+<link rel="stylesheet" href="/landing.css">
+<script>(()=>{const q=new URLSearchParams(location.search);if(['ref','payment','popup','orgInvite'].some(k=>q.has(k))){location.replace('/account'+location.search+location.hash);return;}if(['#focus','#learn','#progress'].includes(location.hash)) location.replace('/study/'+location.hash);})();</script>
+</head>
+<body class="lb-landing">
+<a class="lb-skip" href="#main">Skip to content</a>
+<header class="lb-top">
+  <div class="lb-wrap lb-nav">
+    <a class="lb-brand" href="/" aria-label="LearnBot home"><span class="lb-brand-mark" aria-hidden="true">L<span>•</span></span>Learn<span class="lb-brand-accent">Bot</span></a>
+    <nav aria-label="Main navigation"><a href="#workflow">How it works</a><a href="/study/">Study space</a></nav>
+    <div class="lb-nav-actions"><a class="lb-signin" href="/account?mode=login#signup-section">Sign in</a><a class="lb-button lb-small" href="/account?mode=signup#signup-section">Create account</a></div>
+  </div>
+</header>
+<main id="main">
+  <section class="lb-hero lb-wrap">
+    <div class="lb-copy">
+      <p class="lb-kicker"><span></span> A better way to study</p>
+      <h1>Study with intention.<br><em>Remember more.</em></h1>
+      <p class="lb-intro">Give yourself one clear goal, a quiet block of time, and a moment to recall what you learned. LearnBot helps you build a study habit you can see.</p>
+      <div class="lb-actions"><a class="lb-button" href="/account?mode=signup#signup-section">Create a free account <span aria-hidden="true">↗</span></a><a class="lb-button lb-secondary" href="/study/">Try a study session <span aria-hidden="true">→</span></a></div>
+      <p class="lb-note">No account needed to try the timer and recall tools.</p>
+    </div>
+    <aside class="lb-board" aria-label="An example LearnBot study session">
+      <div class="lb-board-top"><div><p class="lb-micro">02 / Study notebook</p><strong>Today’s focus</strong></div><span class="lb-sample">Example session</span></div>
+      <div class="lb-task"><span class="lb-icon" aria-hidden="true">◎</span><div><strong>One clear objective</strong><small>Explain spaced repetition in my own words.</small></div></div>
+      <div class="lb-display"><img src="/brand/learnbot-logo.jpg" width="96" height="100" alt="LearnBot robot mascot" fetchpriority="high"><div><p class="lb-micro">Focus block</p><span class="lb-time">25:00</span></div></div>
+      <div class="lb-divider"></div><div class="lb-receipt"><div><strong>Focus → Recall → Reflect</strong><small>Progress comes from completed work.</small></div><span>+10 XP</span></div>
+    </aside>
+  </section>
+  <section class="lb-workflow" id="workflow" aria-labelledby="lb-process-heading">
+    <div class="lb-wrap">
+      <p class="lb-kicker"><span></span> The study loop</p><h2 id="lb-process-heading">Make the time count.</h2>
+      <div class="lb-steps">
+        <article><span>01 / Focus</span><h3>Start with a question.</h3><p>Pick one thing you want to understand. Set a 5, 15, 25, or 50-minute block and give it your attention.</p></article>
+        <article><span>02 / Recall</span><h3>Put it in your own words.</h3><p>Close the notes and explain what stuck. Save a short reflection or try a few built-in recall cards.</p></article>
+        <article><span>03 / Progress</span><h3>See the work add up.</h3><p>Completed sessions build your study record and earn XP. No pop-ups, no pressure, and no points just for clicking Start.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="lb-wrap lb-bottom"><div><p class="lb-kicker"><span></span> Start small</p><h2>What do you want to remember today?</h2></div><a href="/study/" class="lb-button lb-secondary">Open the study space <span aria-hidden="true">→</span></a></section>
+</main>
+<footer class="lb-footer"><div class="lb-wrap"><a class="lb-brand" href="/"><span class="lb-brand-mark" aria-hidden="true">L<span>•</span></span>Learn<span class="lb-brand-accent">Bot</span></a><span>Built by Alpha Software Group</span><a href="/account?mode=login#signup-section">Account access</a></div></footer>
+</body>
+</html>
