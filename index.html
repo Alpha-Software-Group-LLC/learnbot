@@ -526,6 +526,73 @@ function StreakLostModal({ lostStreak, onClose }) {
   );
 }
 
+function LaunchWaitlist({onPrivacy}) {
+  const [address, setAddress] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [joined, setJoined] = useState(false);
+  const [notice, setNotice] = useState('');
+  async function join(event) {
+    event.preventDefault();
+    if (busy || joined) return;
+    const website = event.currentTarget.elements.namedItem('website').value;
+    setBusy(true);
+    setNotice('');
+    try {
+      const response = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email: address.trim(), website})
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) {
+        setNotice(response.status === 400 ? 'Check your email address and try again.' :
+          response.status === 429 ? 'The waitlist is busy. Please try again later.' :
+          'We couldn’t save your signup. Please try again later.');
+        return;
+      }
+      setJoined(true);
+      setAddress('');
+    } catch {
+      setNotice('We couldn’t save your signup. Please try again later.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <aside id="launch-waitlist" aria-labelledby="launch-waitlist-title" className="border-b border-cyan-400/25 bg-slate-950">
+      <div className="mx-auto grid max-w-6xl gap-5 px-4 py-6 md:grid-cols-2 md:items-center md:px-8">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">Relaunch waitlist</p>
+          <h2 id="launch-waitlist-title" className="mt-1 text-2xl font-black text-white">LearnBot is getting an upgrade.</h2>
+          <p className="mt-1 text-sm text-slate-200">Join the waitlist for our <strong>$5 lifetime Premium launch offer</strong>. No payment today.</p>
+        </div>
+        <div>
+          {!joined && (
+            <form onSubmit={join} aria-busy={busy} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+              <div className="min-w-0 flex-1">
+                <label htmlFor="launch-email" className="mb-1 block text-xs font-medium text-slate-200">Email address</label>
+                <input id="launch-email" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254}
+                  value={address} onChange={e=>setAddress(e.target.value)} aria-describedby="launch-waitlist-note"
+                  placeholder="you@example.com" className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2.5 text-white focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-300" />
+              </div>
+              <div hidden aria-hidden="true"><label htmlFor="launch-website">Website</label><input id="launch-website" name="website" tabIndex={-1} autoComplete="off" /></div>
+              <button type="submit" disabled={busy} className="rounded-lg bg-cyan-300 px-4 py-2.5 font-bold text-slate-950 hover:bg-cyan-200 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60">
+                {busy ? 'Saving…' : 'Join the waitlist'}
+              </button>
+            </form>
+          )}
+          <p role="status" className="text-sm font-semibold text-cyan-200">{joined ? 'You’re on the list. We’ll email you when the offer opens.' : ''}</p>
+          {notice && <p role="alert" className="mt-2 text-sm text-rose-200">{notice}</p>}
+          <p id="launch-waitlist-note" className="mt-2 text-xs text-slate-300">
+            We’ll use your email to notify you about the launch offer.{' '}
+            <button type="button" onClick={onPrivacy} className="underline hover:text-white">Privacy policy</button>
+          </p>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
 function LearnBot(){const[view,setView]=useState('landing');const[isLogin,setIsLogin]=useState(false);const[user,setUser]=useState(null);const[name,setName]=useState('');const[email,setEmail]=useState('');const[pass,setPass]=useState('');const[isPro,setIsPro]=useState(false);const[loading,setLoading]=useState(true);const[error,setError]=useState('');const[time,setTime]=useState(1500);const[running,setRunning]=useState(false);const[duration,setDuration]=useState(25);const[selectedCourse,setSelectedCourse]=useState('');const[sessions,setSessions]=useState([]);const[courses,setCourses]=useState([]);const[xp,setXp]=useState(0);const[showDone,setShowDone]=useState(false);const[earnedXp,setEarnedXp]=useState(0);const[tab,setTab]=useState('dashboard');const[newCourse,setNewCourse]=useState('');const[showPaywall,setShowPaywall]=useState(false);const[deadlines,setDeadlines]=useState([]);const[showAddDeadline,setShowAddDeadline]=useState(false);const[newDeadline,setNewDeadline]=useState({course:'',title:'',date:'',type:'assignment',time:'',notes:''});const[showOnboarding,setShowOnboarding]=useState(false);const[onboardingStep,setOnboardingStep]=useState(1);const[goal,setGoal]=useState('');const[weeklyTarget,setWeeklyTarget]=useState(10);const[tempCourses,setTempCourses]=useState([]);const[tempCourse,setTempCourse]=useState('');const[showMenu,setShowMenu]=useState(false);const[emailReminders,setEmailReminders]=useState(false);const[smsReminders,setSmsReminders]=useState(false);const[tier,setTier]=useState(0);const[showTierUp,setShowTierUp]=useState(false);const[streak,setStreak]=useState(0);const[lastStudyDate,setLastStudyDate]=useState('');const[longestStreak,setLongestStreak]=useState(0);const[showStreakLost,setShowStreakLost]=useState(false);const[lostStreakCount,setLostStreakCount]=useState(0);const[userType,setUserType]=useState('');const[tempUserType,setTempUserType]=useState('');const[showEditProfile,setShowEditProfile]=useState(false);const[editingUserType,setEditingUserType]=useState('');const[editingGoal,setEditingGoal]=useState('');const[editingWeeklyTarget,setEditingWeeklyTarget]=useState(10);const[paymentProcessing,setPaymentProcessing]=useState(false);const[paymentError,setPaymentError]=useState('');const[cardElement,setCardElement]=useState(null);const[startTime,setStartTime]=useState(null);const[sessionGoal,setSessionGoal]=useState('');const[sessionNotesCount,setSessionNotesCount]=useState(0);const[currentSessionData,setCurrentSessionData]=useState(null);const[showSessionSummary,setShowSessionSummary]=useState(false);const[showMoreNav,setShowMoreNav]=useState(false);const[rememberMe,setRememberMe]=useState(true);
 // AI Study Coach state
 const[coachInput,setCoachInput]=useState('');const[coachMode,setCoachMode]=useState('quiz');const[coachResult,setCoachResult]=useState(null);const[coachLoading,setCoachLoading]=useState(false);const[coachError,setCoachError]=useState('');const[coachHistory,setCoachHistory]=useState([]);const[learnTokens,setLearnTokens]=useState(10);const[showTokenShop,setShowTokenShop]=useState(false);const[tokenAnimation,setTokenAnimation]=useState(false);const STARTING_TOKENS=10;const[referralCount,setReferralCount]=useState(0);const[referralCode,setReferralCode]=useState('');const[referralCopied,setReferralCopied]=useState(false);
@@ -2228,6 +2295,8 @@ if(view==='landing'){return(<div className="min-h-screen bg-gradient-to-br from-
 .float-anim { animation: float 3s ease-in-out infinite; }
 `}</style>
 
+<LaunchWaitlist onPrivacy={()=>{setView('privacy');window.scrollTo(0,0)}} />
+
 {/* Hero Section */}
 <div className="relative overflow-hidden"><div className="absolute inset-0 opacity-10"><div className="absolute top-20 left-10 text-4xl float-anim" style={{animationDelay:'0s'}}>⚡</div><div className="absolute top-40 right-20 text-5xl float-anim" style={{animationDelay:'0.5s'}}>🏆</div><div className="absolute bottom-32 left-20 text-4xl float-anim" style={{animationDelay:'1s'}}>📚</div><div className="absolute bottom-20 right-10 text-5xl float-anim" style={{animationDelay:'1.5s'}}>🎯</div></div><div className="max-w-6xl mx-auto px-4 py-20 text-center relative z-10"><div className="text-7xl mb-6 fade-in float-anim">🤖</div><h1 className="text-6xl md:text-8xl font-black text-white mb-6 fade-in">LearnBot <span className="text-lg md:text-2xl bg-white bg-opacity-20 text-white px-3 py-1 rounded-full font-bold align-middle">BETA</span></h1><p className="text-3xl md:text-5xl font-bold text-white mb-4 fade-in">Turn your notes into quizzes, flashcards & a game you'll actually finish</p><p className="text-xl md:text-2xl text-white mb-8 fade-in max-w-3xl mx-auto">Paste your class notes and LearnBot's AI instantly builds quizzes and flashcards — then turns studying into XP, streaks, and leaderboards. <strong>$5 once. No subscription.</strong></p><button onClick={()=>{document.getElementById('signup-section').scrollIntoView({behavior:'smooth'})}} className="bg-white text-cyan-600 px-10 py-5 rounded-2xl font-black text-2xl hover:scale-110 transition-all shadow-2xl fade-in">Try LearnBot Free →</button><p className="text-white text-sm mt-4 opacity-60 fade-in">No credit card • 10 free AI credits to start</p></div></div>
 
@@ -2322,7 +2391,12 @@ if(view==='privacy'){return(<div className={`min-h-screen ${getBgClass()} p-4 md
       </section>
       
       <section>
-        <h2 className="text-2xl font-bold text-gray-800 mt-8 mb-4">2. Contact Us</h2>
+        <h2 className="text-2xl font-bold text-gray-800 mt-8 mb-4">2. Launch waitlist</h2>
+        <p>If you join, we store your email address and signup time to manage the waitlist and notify you about the LearnBot launch offer. Joining does not create an account or take a payment. You may request removal by contacting us below.</p>
+      </section>
+
+      <section>
+        <h2 className="text-2xl font-bold text-gray-800 mt-8 mb-4">3. Contact Us</h2>
         <p>For privacy questions, contact: trylearnbot@gmail.com</p>
       </section>
     </div>
