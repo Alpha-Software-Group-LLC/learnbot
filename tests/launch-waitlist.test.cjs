@@ -40,28 +40,22 @@ test('backend failure or quota never tells the subscriber they joined', async ()
   assert.equal((await run(req, async () => false)).code, 429);
 });
 
-test('Firestore transaction only touches waitlist namespaces and deduplicates', async () => {
+test('Supabase adapter calls only the signup RPC and requires a boolean', async () => {
   const { saveSignup } = await mod;
-  const store = new Map();
-  const db = { collection: c => ({ doc: d => c + '/' + d }), async runTransaction(work) {
-    return work({
-      get: async key => ({ exists: store.has(key), data: () => store.get(key) }),
-      set: (key, value) => store.set(key, value),
-      create: (key, value) => { assert(!store.has(key)); store.set(key, value); }
-    });
-  }};
-  assert.equal(await saveSignup(db, 'a@example.org', 0), true);
-  assert.equal(await saveSignup(db, 'a@example.org', 1000), true);
-  assert.equal(store.size, 2);
-  const entry = [...store.entries()].find(([k]) => k.startsWith('learnbotLaunchWaitlist/'));
-  assert.match(entry[0], /\/[0-9a-f]{64}$/);
-  assert.equal(entry[1].email, 'a@example.org');
-  assert.equal(entry[1].offer, 'lifetime-premium-5usd');
-  assert.equal(store.get('learnbotLaunchWaitlistControl/hourly').count, 1);
-  store.set('learnbotLaunchWaitlistControl/hourly', {hour:0,count:120});
-  assert.equal(await saveSignup(db, 'b@example.org', 0), false);
-  assert.equal(await saveSignup(db, 'b@example.org', 3600000), true);
-  assert.equal(store.size, 3);
+  const env = { VERCEL_ENV: 'production', LEARNBOT_SUPABASE_URL: 'https://example.supabase.co',
+    LEARNBOT_SUPABASE_SECRET_KEY: 'sb_secret_fixture' };
+  const ok = await saveSignup('a@example.org', env, async (url, init) => {
+    assert.equal(url.href, 'https://example.supabase.co/rest/v1/rpc/join_learnbot_waitlist');
+    assert.equal(init.method, 'POST');
+    assert.equal(init.redirect, 'error');
+    assert.equal(init.headers.apikey, 'sb_secret_fixture');
+    assert.deepEqual(JSON.parse(init.body), { p_email: 'a@example.org' });
+    return { ok: true, json: async () => true };
+  });
+  assert.equal(ok, true);
+  await assert.rejects(() => saveSignup('a@example.org', env, async () => ({ok:true,json:async()=>({})})));
+  await assert.rejects(() => saveSignup('a@example.org', {...env, LEARNBOT_SUPABASE_URL:'https://supabase.co.example.org'},
+    async () => assert.fail('must not send credentials')));
 });
 
 test('production storage is disabled in preview', async () => {
