@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_PREFIX='learnbot-study-', CACHE=CACHE_PREFIX+'shell-v2';
+const CACHE_PREFIX='learnbot-study-', CACHE=CACHE_PREFIX+'shell-v3';
 const ASSETS=['./','./index.html','./style.css','./paper.css','./app.js','./engine.js','./manifest.webmanifest','./icons/learnbot-192.png','./icons/learnbot-512.png'].map(p=>new URL(p,self.registration.scope).href);
 const SHELL=new URL('./index.html',self.registration.scope).href;
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
