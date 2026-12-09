@@ -38,3 +38,8 @@ test('pause state, draft, one paid-in-time session and persisted progress wire t
 test('deck buttons hide and reveal answers on a real navigation path',()=>{
  const ui=makeUI(undefined,0,'#learn');assert.equal(ui.els['deck-answer'].hidden,true);const first=ui.els['deck-question'].textContent;ui.els.reveal.click();assert.equal(ui.els['deck-answer'].hidden,false);ui.els['deck-next'].click();assert.notEqual(ui.els['deck-question'].textContent,first);assert.equal(ui.els['deck-answer'].hidden,true);
 });
+test('skip link to #main keeps the current section instead of jumping back to Focus',()=>{
+ for(const tab of ['learn','progress']){const ui=makeUI(undefined,0,'#'+tab);assert.equal(ui.els[tab].hidden,false);ui.location.hash='main';
+ assert.equal(ui.els[tab].hidden,false,tab+' should stay visible after the skip link');assert.equal(ui.els.focus.hidden,true,'Focus should stay hidden');}
+ const ui=makeUI(undefined,0,'#progress');ui.location.hash='learn';assert.equal(ui.els.learn.hidden,false);assert.equal(ui.els.progress.hidden,true);
+});
