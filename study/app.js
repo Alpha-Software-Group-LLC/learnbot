@@ -13,7 +13,7 @@ function putDraft(){try{localStorage.setItem(DRAFT,JSON.stringify({id:data.activ
 function clearDraft(){try{localStorage.removeItem(DRAFT)}catch{}$('reflection').value="";$('prompt').selectedIndex=0}
 function change(next){if(!['focus','learn','progress'].includes(next))next='focus';if(location.hash!=='#'+next)location.hash=next;else show(next);}
 function show(next){view=next;for(const s of document.querySelectorAll(".screen"))s.hidden=s.id!==next;for(const a of document.querySelectorAll("[data-tab]"))a.dataset.tab===next?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');render();}
-window.addEventListener('hashchange',()=>{const next=location.hash.slice(1);show(['focus','learn','progress'].includes(next)?next:'focus');window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{const next=location.hash.slice(1);if(next&&!['focus','learn','progress'].includes(next))return;show(next||'focus');window.scrollTo(0,0)});
 function format(ms){let t=Math.ceil(ms/1000);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}
 function refreshTimer(){const a=data.active, now=Date.now(),left=E.remaining(data,now),duration=a?(a.demo?15000:a.minutes*60000):data.minutes*60000;$('time').textContent=format(left);const fill=Math.max(0,100*left/duration);$('ring-fill').style.strokeDasharray=fill+' 100';
 const label=!a?'● READY':a.phase==='running'?'● RUNNING':a.phase==='paused'?'● PAUSED':'● RECALL';$('timer-badge').textContent=label;$('timer-caption').textContent=a?.demo?'QUICK DEMO':a?.phase==='recall'?'READY FOR RECALL':'MINUTES OF FOCUS';}
