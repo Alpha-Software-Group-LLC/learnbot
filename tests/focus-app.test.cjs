@@ -27,6 +27,13 @@ test('wired entry rejects empty goal, completes quick demo and leaves 0 XP',()=>
  ui.els.reflection.value='Active recall retrieves ideas from memory.';ui.els.save.click();assert.equal(ui.location.hash,'#focus');assert.match(ui.els.receipt.textContent,/Demo complete/);
  ui.location.hash='progress';assert.equal(ui.els['xp-total'].textContent,'0 XP')
 });
+test('four short words are rejected with a message that names the character minimum too',()=>{
+ assert.equal(E.validReflection('I get it now'),false);
+ const ui=makeUI();ui.els.demo.click();ui.advance(15000);ui.els.reflection.value='I get it now';ui.els.save.click();
+ assert.equal(ui.location.hash,'#learn');assert.match(ui.els['learn-message'].textContent,/four words and 18 characters/);
+ ui.els.reflection.value='I get it now, recall works';ui.els.save.click();assert.equal(ui.location.hash,'#focus');
+ assert.match(html,/id="reflection"[^>]*placeholder="[^"]*four words and 18 characters/,'placeholder states the same rule');
+});
 test('pause state, draft, one paid-in-time session and persisted progress wire together',()=>{
  let ui=makeUI();ui.goals[0].click();ui.minutes[0].click();ui.els.start.click();ui.advance(10000);ui.els.start.click();assert.equal(ui.els.time.textContent,'04:50');
  ui=makeUI(ui.shared,40000);assert.equal(ui.els.start.textContent,'Resume focus');assert.equal(ui.els.time.textContent,'04:50');ui.els.start.click();
