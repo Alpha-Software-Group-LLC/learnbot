@@ -594,7 +594,7 @@ function LaunchWaitlist({onPrivacy}) {
   );
 }
 
-function LearnBot(){const[view,setView]=useState('landing');const[isLogin,setIsLogin]=useState(()=>{const q=new URLSearchParams(window.location.search);return q.get('mode')==='login'||(q.get('mode')!=='signup'&&!q.has('ref')&&window.location.pathname==='/account')});const[user,setUser]=useState(null);const[name,setName]=useState('');const[email,setEmail]=useState('');const[pass,setPass]=useState('');const[isPro,setIsPro]=useState(false);const[loading,setLoading]=useState(true);const[error,setError]=useState('');const[time,setTime]=useState(1500);const[running,setRunning]=useState(false);const[duration,setDuration]=useState(25);const[selectedCourse,setSelectedCourse]=useState('');const[sessions,setSessions]=useState([]);const[courses,setCourses]=useState([]);const[xp,setXp]=useState(0);const[showDone,setShowDone]=useState(false);const[earnedXp,setEarnedXp]=useState(0);const[tab,setTab]=useState('dashboard');const[newCourse,setNewCourse]=useState('');const[showPaywall,setShowPaywall]=useState(false);const[deadlines,setDeadlines]=useState([]);const[showAddDeadline,setShowAddDeadline]=useState(false);const[newDeadline,setNewDeadline]=useState({course:'',title:'',date:'',type:'assignment',time:'',notes:''});const[showOnboarding,setShowOnboarding]=useState(false);const[onboardingStep,setOnboardingStep]=useState(1);const[goal,setGoal]=useState('');const[weeklyTarget,setWeeklyTarget]=useState(10);const[tempCourses,setTempCourses]=useState([]);const[tempCourse,setTempCourse]=useState('');const[showMenu,setShowMenu]=useState(false);const[emailReminders,setEmailReminders]=useState(false);const[smsReminders,setSmsReminders]=useState(false);const[tier,setTier]=useState(0);const[showTierUp,setShowTierUp]=useState(false);const[streak,setStreak]=useState(0);const[lastStudyDate,setLastStudyDate]=useState('');const[longestStreak,setLongestStreak]=useState(0);const[showStreakLost,setShowStreakLost]=useState(false);const[lostStreakCount,setLostStreakCount]=useState(0);const[userType,setUserType]=useState('');const[tempUserType,setTempUserType]=useState('');const[showEditProfile,setShowEditProfile]=useState(false);const[editingUserType,setEditingUserType]=useState('');const[editingGoal,setEditingGoal]=useState('');const[editingWeeklyTarget,setEditingWeeklyTarget]=useState(10);const[paymentProcessing,setPaymentProcessing]=useState(false);const[paymentError,setPaymentError]=useState('');const[cardElement,setCardElement]=useState(null);const[startTime,setStartTime]=useState(null);const[sessionGoal,setSessionGoal]=useState('');const[sessionNotesCount,setSessionNotesCount]=useState(0);const[currentSessionData,setCurrentSessionData]=useState(null);const[showSessionSummary,setShowSessionSummary]=useState(false);const[showMoreNav,setShowMoreNav]=useState(false);const[rememberMe,setRememberMe]=useState(true);
+function LearnBot(){const googleInFlight=useRef(false);const[googleBusy,setGoogleBusy]=useState(false);const[view,setView]=useState('landing');const[isLogin,setIsLogin]=useState(()=>{const q=new URLSearchParams(window.location.search);return q.get('mode')==='login'||(q.get('mode')!=='signup'&&!q.has('ref')&&window.location.pathname==='/account')});const[user,setUser]=useState(null);const[name,setName]=useState('');const[email,setEmail]=useState('');const[pass,setPass]=useState('');const[isPro,setIsPro]=useState(false);const[loading,setLoading]=useState(true);const[error,setError]=useState('');const[time,setTime]=useState(1500);const[running,setRunning]=useState(false);const[duration,setDuration]=useState(25);const[selectedCourse,setSelectedCourse]=useState('');const[sessions,setSessions]=useState([]);const[courses,setCourses]=useState([]);const[xp,setXp]=useState(0);const[showDone,setShowDone]=useState(false);const[earnedXp,setEarnedXp]=useState(0);const[tab,setTab]=useState('dashboard');const[newCourse,setNewCourse]=useState('');const[showPaywall,setShowPaywall]=useState(false);const[deadlines,setDeadlines]=useState([]);const[showAddDeadline,setShowAddDeadline]=useState(false);const[newDeadline,setNewDeadline]=useState({course:'',title:'',date:'',type:'assignment',time:'',notes:''});const[showOnboarding,setShowOnboarding]=useState(false);const[onboardingStep,setOnboardingStep]=useState(1);const[goal,setGoal]=useState('');const[weeklyTarget,setWeeklyTarget]=useState(10);const[tempCourses,setTempCourses]=useState([]);const[tempCourse,setTempCourse]=useState('');const[showMenu,setShowMenu]=useState(false);const[emailReminders,setEmailReminders]=useState(false);const[smsReminders,setSmsReminders]=useState(false);const[tier,setTier]=useState(0);const[showTierUp,setShowTierUp]=useState(false);const[streak,setStreak]=useState(0);const[lastStudyDate,setLastStudyDate]=useState('');const[longestStreak,setLongestStreak]=useState(0);const[showStreakLost,setShowStreakLost]=useState(false);const[lostStreakCount,setLostStreakCount]=useState(0);const[userType,setUserType]=useState('');const[tempUserType,setTempUserType]=useState('');const[showEditProfile,setShowEditProfile]=useState(false);const[editingUserType,setEditingUserType]=useState('');const[editingGoal,setEditingGoal]=useState('');const[editingWeeklyTarget,setEditingWeeklyTarget]=useState(10);const[paymentProcessing,setPaymentProcessing]=useState(false);const[paymentError,setPaymentError]=useState('');const[cardElement,setCardElement]=useState(null);const[startTime,setStartTime]=useState(null);const[sessionGoal,setSessionGoal]=useState('');const[sessionNotesCount,setSessionNotesCount]=useState(0);const[currentSessionData,setCurrentSessionData]=useState(null);const[showSessionSummary,setShowSessionSummary]=useState(false);const[showMoreNav,setShowMoreNav]=useState(false);const[rememberMe,setRememberMe]=useState(true);
 // AI Study Coach state
 const[coachInput,setCoachInput]=useState('');const[coachMode,setCoachMode]=useState('quiz');const[coachResult,setCoachResult]=useState(null);const[coachLoading,setCoachLoading]=useState(false);const[coachError,setCoachError]=useState('');const[coachHistory,setCoachHistory]=useState([]);const[learnTokens,setLearnTokens]=useState(10);const[showTokenShop,setShowTokenShop]=useState(false);const[tokenAnimation,setTokenAnimation]=useState(false);const STARTING_TOKENS=10;const[referralCount,setReferralCount]=useState(0);const[referralCode,setReferralCode]=useState('');const[referralCopied,setReferralCopied]=useState(false);
 
@@ -855,7 +855,11 @@ useEffect(() => {
   if (ref) { setReferredBy(ref); }
 }, []);
 
-useEffect(()=>{const unsubscribe=auth.onAuthStateChanged(async(firebaseUser)=>{if(firebaseUser){await loadUserData(firebaseUser);setView('app')}setLoading(false)});return unsubscribe},[]);
+useEffect(()=>{const unsubscribe=auth.onAuthStateChanged(async(firebaseUser)=>{
+if(googleInFlight.current)return;
+if(firebaseUser){const ready=await loadUserData(firebaseUser);if(ready){setView('app')}else if(auth.currentUser?.uid===firebaseUser.uid&&firebaseUser.providerData?.some(item=>item.providerId==='google.com')){setError(googleAuthMessage('learnbot/profile-unavailable'));}}
+setLoading(false);
+});return unsubscribe},[]);
 
 useEffect(() => {
   const urlParams = new URLSearchParams(window.location.search);
@@ -947,11 +951,16 @@ useEffect(() => {
 }, [user, organization]);
 
 
-async function loadUserData(firebaseUser){try{const userDoc=await db.collection('users').doc(firebaseUser.uid).get();if(userDoc.exists){const data=userDoc.data();setUser({uid:firebaseUser.uid,email:firebaseUser.email,...data});identifyUser(firebaseUser.uid,{email:firebaseUser.email,isPro:data.isPro||false});setName(data.name||'');setEmail(firebaseUser.email);setIsPro(data.isPro||false);setCourses(data.courses||[]);setSessions(data.sessions||[]);setDeadlines(data.deadlines||[]);setXp(data.xp||0);setGoal(data.goal||'');setWeeklyTarget(data.weeklyTarget||10);setEmailReminders(data.emailReminders||false);setSmsReminders(data.smsReminders||false);setTier(data.tier||0);setStreak(data.streak||0);setLastStudyDate(data.lastStudyDate||'');setLongestStreak(data.longestStreak||0);setUserType(data.userType||'');setUsername(data.username||'');setWeekStartDate(data.weekStartDate||getMonday());setSkills(data.skills||[]);setTotalLevel(data.totalLevel||0);setClassrooms(data.classrooms||[]);setIsTeacher(data.isTeacher||false);setTeachingClasses(data.teachingClasses||[]);setAppMode(data.appMode||'education');setIsOrgAdmin(data.isOrgAdmin||false);setThemeMode(data.isPro?data.themeMode||'light':'light');setColorTheme(data.colorTheme||'cyan');setFontFamily(data.fontFamily||'default');setLearnTokens(data.learnTokens!=null?data.learnTokens:STARTING_TOKENS);setReferralCount(data.referralCount||0);setReferralCode(data.referralCode||firebaseUser.uid.substring(0,8));
+async function loadUserData(firebaseUser){try{const userDoc=await db.collection('users').doc(firebaseUser.uid).get();if(userDoc.exists){const data=userDoc.data();let organizationProfile=null;
+if(data.organizationId){const orgDoc=await db.collection('organizations').doc(data.organizationId).get();if(orgDoc.exists)organizationProfile={id:orgDoc.id,...orgDoc.data()};}
+if(auth.currentUser?.uid!==firebaseUser.uid)return false;setUser({uid:firebaseUser.uid,email:firebaseUser.email,...data});identifyUser(firebaseUser.uid,{email:firebaseUser.email,isPro:data.isPro||false});setName(data.name||'');setEmail(firebaseUser.email);setIsPro(data.isPro||false);setCourses(data.courses||[]);setSessions(data.sessions||[]);setDeadlines(data.deadlines||[]);setXp(data.xp||0);setGoal(data.goal||'');setWeeklyTarget(data.weeklyTarget||10);setEmailReminders(data.emailReminders||false);setSmsReminders(data.smsReminders||false);setTier(data.tier||0);setStreak(data.streak||0);setLastStudyDate(data.lastStudyDate||'');setLongestStreak(data.longestStreak||0);setUserType(data.userType||'');setUsername(data.username||'');setWeekStartDate(data.weekStartDate||getMonday());setSkills(data.skills||[]);setTotalLevel(data.totalLevel||0);setClassrooms(data.classrooms||[]);setIsTeacher(data.isTeacher||false);setTeachingClasses(data.teachingClasses||[]);setAppMode(data.appMode||'education');setIsOrgAdmin(data.isOrgAdmin||false);setThemeMode(data.isPro?data.themeMode||'light':'light');setColorTheme(data.colorTheme||'cyan');setFontFamily(data.fontFamily||'default');setLearnTokens(data.learnTokens!=null?data.learnTokens:STARTING_TOKENS);setReferralCount(data.referralCount||0);setReferralCode(data.referralCode||firebaseUser.uid.substring(0,8));
 
-if(data.organizationId){const orgDoc=await db.collection('organizations').doc(data.organizationId).get();if(orgDoc.exists){setOrganization({id:orgDoc.id,...orgDoc.data()})}}
-
-if(!data.username){setShowUsernamePrompt(true)}else if(!data.onboardingCompleted){setShowOnboarding(true)}}}catch(err){console.error('Error loading user data:',err)}}
+setOrganization(organizationProfile);
+if(!data.username){setShowUsernamePrompt(true)}else if(!data.onboardingCompleted){setShowOnboarding(true)}
+return true;
+}
+return false;
+}catch(err){console.error('Error loading user data:',err);return false;}}
 
 async function saveUserData(){if(!user)return;try{const monday=getMonday();await db.collection('users').doc(user.uid).set({name,email:user.email,courses,sessions,deadlines,xp,goal,weeklyTarget,emailReminders,smsReminders,tier,streak,lastStudyDate,longestStreak,userType,username,weeklyMinutes,totalMinutes,weekStartDate:weekStartDate||monday,skills,totalLevel,classrooms,isTeacher,teachingClasses,appMode,organizationId:organization?.id||null,isOrgAdmin,themeMode,colorTheme,fontFamily,updatedAt:new Date().toISOString()},{merge:true})}catch(err){console.error('Error saving:',err)}}
 
@@ -1005,7 +1014,61 @@ async function signup(){if(!name||!email||!pass)return;setError('');setLoading(t
 
 async function login(){if(!email||!pass)return;setError('');setLoading(true);try{await auth.setPersistence(rememberMe?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);const result=await auth.signInWithEmailAndPassword(email,pass);await loadUserData(result.user);setView('app')}catch(err){console.error('Login error:',err);let errorMsg='';if(err.code==='auth/user-not-found'){errorMsg='❌ No account found with this email'}else if(err.code==='auth/wrong-password'){errorMsg='❌ Incorrect password. Try "Forgot password?" to reset.'}else if(err.code==='auth/invalid-email'){errorMsg='❌ Invalid email address'}else if(err.code==='auth/user-disabled'){errorMsg='❌ This account has been disabled'}else if(err.code==='auth/too-many-requests'){errorMsg='❌ Too many failed attempts. Try again later or reset password.'}else{errorMsg='❌ '+err.message}setError(errorMsg)}finally{setLoading(false)}}
 
-async function signInWithGoogle(){setError('');setLoading(true);try{const provider=new firebase.auth.GoogleAuthProvider();const result=await auth.signInWithPopup(provider);const userDoc=await db.collection('users').doc(result.user.uid).get();const monday=getMonday();if(!userDoc.exists){const refCode=result.user.uid.substring(0,8);await db.collection('users').doc(result.user.uid).set({name:result.user.displayName||'',email:result.user.email,isPro:false,trialStartDate:new Date().toISOString(),createdAt:new Date().toISOString(),courses:[],sessions:[],deadlines:[],xp:0,streak:0,lastStudyDate:'',longestStreak:0,userType:'',username:'',weeklyMinutes:0,totalMinutes:0,weekStartDate:monday,learnTokens:STARTING_TOKENS,referralCode:refCode,referralCount:0,referredBy:referredBy||null});setReferralCode(refCode);await creditReferral(result.user.uid)}await loadUserData(result.user);setView('app')}catch(err){setError(err.message)}finally{setLoading(false)}}
+function googleAuthMessage(code) {
+  switch(code) {
+    case 'auth/popup-closed-by-user': return 'Google sign-in was canceled. You can try again.';
+    case 'auth/popup-blocked': return 'Your browser blocked the Google window. Allow popups for LearnBot or use email instead.';
+    case 'auth/cancelled-popup-request': return 'Google sign-in was interrupted. Please try again.';
+    case 'auth/account-exists-with-different-credential':
+    case 'auth/credential-already-in-use': return 'This email already has a LearnBot account. Sign in using your original method below.';
+    case 'auth/unauthorized-domain':
+    case 'auth/operation-not-allowed': return 'Google sign-in is not available here yet. You can still use email and password.';
+    case 'learnbot/profile-missing':
+    case 'learnbot/profile-unavailable': return 'Google verified your sign-in, but LearnBot couldn’t load your profile. Try again or use your original sign-in method.';
+    default: return 'Couldn’t finish Google sign-in. Try again or use email and password.';
+  }
+}
+
+async function ensureGoogleProfile(result, persist) {
+  if (!result?.user?.uid) throw Object.assign(new Error('Invalid authentication result'), {code:'learnbot/profile-unavailable'});
+  const outcome=await persist(result.user, result.additionalUserInfo?.isNewUser===true);
+  if (outcome==='missing') throw Object.assign(new Error('Existing profile missing'),{code:'learnbot/profile-missing'});
+  return outcome;
+}
+
+async function signInWithGoogle(){
+  if(googleInFlight.current)return;
+  googleInFlight.current=true;
+  setGoogleBusy(true);
+  setError('');
+  let signedInUid;
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    const result=await auth.signInWithPopup(provider);
+    signedInUid=result?.user?.uid;
+    const state=await ensureGoogleProfile(result,(googleUser,isNewUser)=>{
+      const profile=db.collection('users').doc(googleUser.uid);
+      return db.runTransaction(async transaction=>{
+        const existing=await transaction.get(profile);
+        if(existing.exists)return 'existing';
+        if(!isNewUser)return 'missing';
+        const refCode=googleUser.uid.substring(0,8),now=new Date().toISOString();
+        transaction.set(profile,{name:googleUser.displayName||'',email:googleUser.email,isPro:false,trialStartDate:now,createdAt:now,courses:[],sessions:[],deadlines:[],xp:0,goal:'',weeklyTarget:10,streak:0,lastStudyDate:'',longestStreak:0,userType:'',username:'',weeklyMinutes:0,totalMinutes:0,weekStartDate:getMonday(),onboardingCompleted:false,learnTokens:STARTING_TOKENS,referralCode:refCode,referralCount:0,referredBy:referredBy||null});
+        return 'created';
+      });
+    });
+    if(!await loadUserData(result.user))throw Object.assign(new Error('Profile unavailable'),{code:'learnbot/profile-unavailable'});
+    setView('app');
+    if(state==='created')void creditReferral(result.user.uid).catch(()=>{});
+  }catch(err){
+    if(signedInUid&&auth.currentUser?.uid===signedInUid){try{await auth.signOut();}catch{}}
+    setError(googleAuthMessage(err?.code));
+  }finally{
+    googleInFlight.current=false;
+    setGoogleBusy(false);
+  }
+}
 
 async function logout(){await auth.signOut();setUser(null);setName('');setEmail('');setSessions([]);setCourses([]);setDeadlines([]);setXp(0);setStreak(0);setLastStudyDate('');setUserType('');setView('landing')}
 
@@ -2283,14 +2346,19 @@ if(view==='landing'){return(
     <p className="lb-kicker"><span></span> Your study account</p>
     <h1>{isLogin?'Welcome back.':'Create your account.'}</h1>
     <p className="lb-join-note">{isLogin?'Sign in to your existing LearnBot workspace.':'Set up your LearnBot account to access the account-based learning tools.'}</p>
-    <form className="lb-auth-form" onSubmit={event=>{event.preventDefault();if(!loading)(isLogin?login():signup())}}>
+    <form className="lb-auth-form" aria-busy={googleBusy} onSubmit={event=>{event.preventDefault();if(!loading&&!googleBusy)(isLogin?login():signup())}}>
+      <button type="button" className="lb-google" disabled={loading||googleBusy} onClick={signInWithGoogle}>
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.2C12.44 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.24 5.48-4.75 7.18l7.73 6C44.43 38.04 46.98 31.88 46.98 24.55z"/><path fill="#FBBC05" d="M10.54 28.58a14.41 14.41 0 0 1 0-9.16l-7.98-6.2a24.02 24.02 0 0 0 0 21.56l7.98-6.2z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6A14.43 14.43 0 0 1 24 38.5c-6.26 0-11.56-4.22-13.46-9.92l-7.98 6.2C6.51 42.62 14.62 48 24 48z"/></svg>
+        {googleBusy?'Opening Google…':'Continue with Google'}
+      </button>
+      <div className="lb-auth-divider"><span>or continue with email</span></div>
       {!isLogin&&referredBy&&<p className="lb-join-note">You’ve been invited to LearnBot.</p>}
       {!isLogin&&<label htmlFor="lb-auth-name">Name<input id="lb-auth-name" type="text" autoComplete="name" required value={name} onChange={e=>setName(e.target.value)} /></label>}
       <label htmlFor="lb-auth-email">Email address<input id="lb-auth-email" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} /></label>
       <label htmlFor="lb-auth-password">Password<input id="lb-auth-password" type="password" autoComplete={isLogin?'current-password':'new-password'} required value={pass} onChange={e=>setPass(e.target.value)} /></label>
       {isLogin&&<div className="lb-auth-row"><label><input type="checkbox" checked={rememberMe} onChange={e=>setRememberMe(e.target.checked)} />Remember me</label><button type="button" onClick={()=>{setResetEmail(email||'');setShowPasswordReset(true)}}>Forgot password?</button></div>}
       {error&&<p className="lb-auth-alert" role="alert">{error}</p>}
-      <button type="submit" disabled={loading||!email||!pass||(!isLogin&&!name)} className="lb-button">{loading?'Please wait…':isLogin?'Sign in':'Create account'}</button>
+      <button type="submit" disabled={loading||googleBusy||!email||!pass||(!isLogin&&!name)} className="lb-button">{loading?'Please wait…':isLogin?'Sign in':'Create account'}</button>
       <button type="button" onClick={()=>{setIsLogin(!isLogin);setError('')}} className="lb-auth-switch">{isLogin?'New to LearnBot? Create account':'Already have an account? Sign in'}</button>
     </form>
     <p className="lb-auth-meta"><button type="button" onClick={()=>setView('terms')}>Terms</button><button type="button" onClick={()=>setView('privacy')}>Privacy</button></p>
