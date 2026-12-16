@@ -1,9 +1,3 @@
-import { createHash } from 'node:crypto';
-
-const MAX_PER_HOUR = 120;
-const HOUR_MS = 60 * 60 * 1000;
-let cachedDb;
-
 export function normalizeEmail(value) {
   if (typeof value !== 'string') return null;
   const email = value.trim().toLowerCase();
@@ -15,50 +9,28 @@ export function normalizeEmail(value) {
   return email;
 }
 
-export async function saveSignup(db, email, now = Date.now()) {
-  const digest = createHash('sha256').update(email).digest('hex');
-  const entry = db.collection('learnbotLaunchWaitlist').doc(digest);
-  const quota = db.collection('learnbotLaunchWaitlistControl').doc('hourly');
-  return db.runTransaction(async tx => {
-    const previous = await tx.get(entry);
-    if (previous.exists) return true;
-    const counter = await tx.get(quota);
-    const hour = Math.floor(now / HOUR_MS);
-    const rollup = counter.data();
-    const count = rollup?.hour === hour ? rollup.count : 0;
-    if (count >= MAX_PER_HOUR) return false;
-    tx.set(quota, { hour, count: count + 1 });
-    tx.create(entry, {
-      email,
-      joinedAt: new Date(now).toISOString(),
-      source: 'learnbot-homepage',
-      offer: 'lifetime-premium-5usd'
-    });
-    return true;
-  });
-}
-
-async function persist(email) {
-  // Preview environments must never submit to the live mailing list.
-  if (process.env.VERCEL_ENV !== 'production') throw new Error('waitlist not enabled here');
-  if (!cachedDb) {
-    const { default: admin } = await import('firebase-admin');
-    const json = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-    if (!json) throw new Error('missing Firebase service account');
-    const account = JSON.parse(json);
-    if (account.project_id !== 'learnbot-93edf') throw new Error('unexpected Firebase project');
-    const appName = 'learnbot-launch-waitlist';
-    const existing = admin.apps.find(app => app?.name === appName);
-    const app = existing || admin.initializeApp({
-      credential: admin.credential.cert(account),
-      projectId: account.project_id
-    }, appName);
-    cachedDb = app.firestore();
+export async function saveSignup(email, env = process.env, request = fetch) {
+  if (env.VERCEL_ENV !== 'production') throw new Error('waitlist not enabled here');
+  const key = env.LEARNBOT_SUPABASE_SECRET_KEY;
+  const project = env.LEARNBOT_SUPABASE_URL;
+  if (!key?.startsWith('sb_secret_') || !/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/i.test(project || '')) {
+    throw new Error('waitlist not configured');
   }
-  return saveSignup(cachedDb, email);
+  const endpoint = new URL('/rest/v1/rpc/join_learnbot_waitlist', project);
+  const response = await request(endpoint, {
+    method: 'POST',
+    headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_email: email }),
+    redirect: 'error',
+    signal: AbortSignal.timeout(7000)
+  });
+  if (!response.ok) throw new Error('waitlist storage unavailable');
+  const result = await response.json();
+  if (typeof result !== 'boolean') throw new Error('unexpected waitlist response');
+  return result;
 }
 
-export function createHandler(save = persist) {
+export function createHandler(save = saveSignup) {
   return async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method !== 'POST') {
