@@ -35,7 +35,7 @@
       "dest": "/study/$1"
     },
     {
-      "src": "/(landing\\.css|sw\\.js|brand/learnbot-logo\\.jpg)",
+      "src": "/(landing\\.css|site\\.js|sw\\.js|brand/learnbot-logo\\.jpg)",
       "dest": "/$1"
     },
     {

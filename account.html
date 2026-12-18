@@ -9,19 +9,9 @@
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://js.stripe.com/v3/"></script>
-  <!-- Product analytics (PostHog). Paste your project API key in POSTHOG_KEY to enable. Empty = analytics fully disabled. -->
-  <script>
-    window.POSTHOG_KEY = ""; // <-- paste your PostHog project API key here to turn analytics on
-    window.POSTHOG_HOST = "https://us.i.posthog.com";
-    (function(){
-      if(!window.POSTHOG_KEY) return; // stays off until a key is provided
-      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1}(document,window.posthog||[]);
-      window.posthog.init(window.POSTHOG_KEY,{api_host:window.POSTHOG_HOST});
-    })();
-    // Safe wrappers — no-op when analytics is disabled.
-    window.track = function(event, props){ try{ window.posthog && window.posthog.capture(event, props||{}); }catch(e){} };
-    window.identifyUser = function(id, props){ try{ window.posthog && window.posthog.identify(id, props||{}); }catch(e){} };
-  </script>
+  <!-- Public config (checkout/waitlist) + consent-gated analytics. Off unless POSTHOG_PROJECT_KEY is set in Vercel. -->
+  <script src="/site.js"></script>
+  <script>window.track=window.track||function(){};window.identifyUser=window.identifyUser||function(){};</script>
   <style>
     .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
     /* Hide scrollbar on nav */
@@ -527,7 +517,7 @@ function StreakLostModal({ lostStreak, onClose }) {
   );
 }
 
-function LaunchWaitlist({onPrivacy}) {
+function LaunchWaitlist({onPrivacy, compact=false, source='homepage'}) {
   const [address, setAddress] = useState('');
   const [busy, setBusy] = useState(false);
   const [joined, setJoined] = useState(false);
@@ -553,6 +543,7 @@ function LaunchWaitlist({onPrivacy}) {
       }
       setJoined(true);
       setAddress('');
+      track('waitlist_joined', {source});
     } catch {
       setNotice('We couldn’t save your signup. Please try again later.');
     } finally {
@@ -560,8 +551,8 @@ function LaunchWaitlist({onPrivacy}) {
     }
   }
   return (
-    <aside id="launch-waitlist" aria-labelledby="launch-waitlist-title" className="border-b border-cyan-400/25 bg-slate-950">
-      <div className="mx-auto grid max-w-6xl gap-5 px-4 py-6 md:grid-cols-2 md:items-center md:px-8">
+    <aside id="launch-waitlist" aria-labelledby="launch-waitlist-title" className={compact?"rounded-xl border border-cyan-400/25 bg-slate-950":"border-b border-cyan-400/25 bg-slate-950"}>
+      <div className={compact?"grid gap-4 p-4":"mx-auto grid max-w-6xl gap-5 px-4 py-6 md:grid-cols-2 md:items-center md:px-8"}>
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">Relaunch waitlist</p>
           <h2 id="launch-waitlist-title" className="mt-1 text-2xl font-black text-white">LearnBot is getting an upgrade.</h2>
@@ -569,7 +560,7 @@ function LaunchWaitlist({onPrivacy}) {
         </div>
         <div>
           {!joined && (
-            <form onSubmit={join} aria-busy={busy} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <form onSubmit={join} aria-busy={busy} className={compact?"flex flex-col gap-2":"flex flex-col gap-2 sm:flex-row sm:items-end"}>
               <div className="min-w-0 flex-1">
                 <label htmlFor="launch-email" className="mb-1 block text-xs font-medium text-slate-200">Email address</label>
                 <input id="launch-email" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254}
@@ -597,6 +588,11 @@ function LaunchWaitlist({onPrivacy}) {
 function LearnBot(){const[view,setView]=useState('landing');const[isLogin,setIsLogin]=useState(()=>{const q=new URLSearchParams(window.location.search);return q.get('mode')==='login'||(q.get('mode')!=='signup'&&!q.has('ref')&&window.location.pathname==='/account')});const[user,setUser]=useState(null);const[name,setName]=useState('');const[email,setEmail]=useState('');const[pass,setPass]=useState('');const[isPro,setIsPro]=useState(false);const[loading,setLoading]=useState(true);const[error,setError]=useState('');const[time,setTime]=useState(1500);const[running,setRunning]=useState(false);const[duration,setDuration]=useState(25);const[selectedCourse,setSelectedCourse]=useState('');const[sessions,setSessions]=useState([]);const[courses,setCourses]=useState([]);const[xp,setXp]=useState(0);const[showDone,setShowDone]=useState(false);const[earnedXp,setEarnedXp]=useState(0);const[tab,setTab]=useState('dashboard');const[newCourse,setNewCourse]=useState('');const[showPaywall,setShowPaywall]=useState(false);const[deadlines,setDeadlines]=useState([]);const[showAddDeadline,setShowAddDeadline]=useState(false);const[newDeadline,setNewDeadline]=useState({course:'',title:'',date:'',type:'assignment',time:'',notes:''});const[showOnboarding,setShowOnboarding]=useState(false);const[onboardingStep,setOnboardingStep]=useState(1);const[goal,setGoal]=useState('');const[weeklyTarget,setWeeklyTarget]=useState(10);const[tempCourses,setTempCourses]=useState([]);const[tempCourse,setTempCourse]=useState('');const[showMenu,setShowMenu]=useState(false);const[emailReminders,setEmailReminders]=useState(false);const[smsReminders,setSmsReminders]=useState(false);const[tier,setTier]=useState(0);const[showTierUp,setShowTierUp]=useState(false);const[streak,setStreak]=useState(0);const[lastStudyDate,setLastStudyDate]=useState('');const[longestStreak,setLongestStreak]=useState(0);const[showStreakLost,setShowStreakLost]=useState(false);const[lostStreakCount,setLostStreakCount]=useState(0);const[userType,setUserType]=useState('');const[tempUserType,setTempUserType]=useState('');const[showEditProfile,setShowEditProfile]=useState(false);const[editingUserType,setEditingUserType]=useState('');const[editingGoal,setEditingGoal]=useState('');const[editingWeeklyTarget,setEditingWeeklyTarget]=useState(10);const[paymentProcessing,setPaymentProcessing]=useState(false);const[paymentError,setPaymentError]=useState('');const[cardElement,setCardElement]=useState(null);const[startTime,setStartTime]=useState(null);const[sessionGoal,setSessionGoal]=useState('');const[sessionNotesCount,setSessionNotesCount]=useState(0);const[currentSessionData,setCurrentSessionData]=useState(null);const[showSessionSummary,setShowSessionSummary]=useState(false);const[showMoreNav,setShowMoreNav]=useState(false);const[rememberMe,setRememberMe]=useState(true);
 // AI Study Coach state
 const[coachInput,setCoachInput]=useState('');const[coachMode,setCoachMode]=useState('quiz');const[coachResult,setCoachResult]=useState(null);const[coachLoading,setCoachLoading]=useState(false);const[coachError,setCoachError]=useState('');const[coachHistory,setCoachHistory]=useState([]);const[learnTokens,setLearnTokens]=useState(10);const[showTokenShop,setShowTokenShop]=useState(false);const[tokenAnimation,setTokenAnimation]=useState(false);const STARTING_TOKENS=10;const[referralCount,setReferralCount]=useState(0);const[referralCode,setReferralCode]=useState('');const[referralCopied,setReferralCopied]=useState(false);
+// Purchase mode: 'checkout' (Stripe) or 'waitlist'. Set by LEARNBOT_PURCHASE_MODE via /api/public-config; defaults to checkout.
+const[purchaseMode,setPurchaseMode]=useState(()=>window.LearnBotSite?window.LearnBotSite.getPurchaseMode():'checkout');
+useEffect(()=>{let live=true;if(window.LearnBotSite)window.LearnBotSite.ready.then(c=>{if(live)setPurchaseMode(c.purchaseMode)});return()=>{live=false}},[]);
+// Keep the signed-in user's analytics choice on their user doc so the Stripe webhook only reports "paid" for users who allowed analytics.
+useEffect(()=>{const site=window.LearnBotSite;if(!site||!user?.uid)return;const uid=user.uid;let saved=user.analyticsConsent;if(!site.getConsent()&&(saved==='granted'||saved==='denied'))site.setConsent(saved);const sync=v=>{if((v==='granted'||v==='denied')&&v!==saved){saved=v;db.collection('users').doc(uid).update({analyticsConsent:v,analyticsConsentAt:new Date().toISOString()}).catch(()=>{})}};sync(site.getConsent());return site.onConsentChange(sync)},[user?.uid]);
 
 // LEADERBOARD STATE
 const[username,setUsername]=useState('');const[tempUsername,setTempUsername]=useState('');const[showUsernamePrompt,setShowUsernamePrompt]=useState(false);const[weeklyMinutes,setWeeklyMinutes]=useState(0);const[totalMinutes,setTotalMinutes]=useState(0);const[weekStartDate,setWeekStartDate]=useState('');const[leaderboardData,setLeaderboardData]=useState([]);const[leaderboardType,setLeaderboardType]=useState('weekly');const[loadingLeaderboard,setLoadingLeaderboard]=useState(false);const[shareText,setShareText]=useState('');const[showShareModal,setShowShareModal]=useState(false);const[skills,setSkills]=useState([]);const[totalLevel,setTotalLevel]=useState(0);const[classrooms,setClassrooms]=useState([]);const[isTeacher,setIsTeacher]=useState(false);const[teachingClasses,setTeachingClasses]=useState([]);const[showCreateClassroom,setShowCreateClassroom]=useState(false);const[showJoinClassroom,setShowJoinClassroom]=useState(false);const[newClassroom,setNewClassroom]=useState({name:'',subject:'',description:''});const[joinCode,setJoinCode]=useState('');const[selectedClassroom,setSelectedClassroom]=useState(null);const[classroomData,setClassroomData]=useState(null);const[appMode,setAppMode]=useState('education');const[organization,setOrganization]=useState(null);const[isOrgAdmin,setIsOrgAdmin]=useState(false);const[showCreateOrg,setShowCreateOrg]=useState(false);const[showOnboardingWizard,setShowOnboardingWizard]=useState(false);const[onboardingData,setOnboardingData]=useState({orgName:'',orgType:'education',size:'',inviteMethod:'link'});const[onboardingStepNum,setOnboardingStepNum]=useState(1);const[inviteLink,setInviteLink]=useState('');const[orgInviteCode,setOrgInviteCode]=useState('');const[timerSound,setTimerSound]=useState(false);const[endSound,setEndSound]=useState(true);const[endTime,setEndTime]=useState(null);const[lofiEnabled,setLofiEnabled]=useState(false);const[lofiVolume,setLofiVolume]=useState(30);const[lofiStream,setLofiStream]=useState('lofi-girl');const[showBreakGame,setShowBreakGame]=useState(false);const[gameActive,setGameActive]=useState(false);const[gameScore,setGameScore]=useState(0);const[gameTime,setGameTime]=useState(60);const[gameTargets,setGameTargets]=useState([]);const[gameHighScore,setGameHighScore]=useState(0);const[themeMode,setThemeMode]=useState('light');const[colorTheme,setColorTheme]=useState('cyan');const[fontFamily,setFontFamily]=useState('default');const[showCustomization,setShowCustomization]=useState(false);const[showCalculator,setShowCalculator]=useState(false);const[calcDisplay,setCalcDisplay]=useState('0');const[calcPrevious,setCalcPrevious]=useState(null);const[calcOperation,setCalcOperation]=useState(null);const[stickyNotes,setStickyNotes]=useState([]);const[showNotesPanel,setShowNotesPanel]=useState(false);const[showChess,setShowChess]=useState(false);const[chessBoard,setChessBoard]=useState(null);const[selectedPiece,setSelectedPiece]=useState(null);const[currentTurn,setCurrentTurn]=useState('white');const[gameStatus,setGameStatus]=useState('playing');const[showFeedback,setShowFeedback]=useState(false);const[feedbackType,setFeedbackType]=useState('feature');const[feedbackText,setFeedbackText]=useState('');const[feedbackSubmitting,setFeedbackSubmitting]=useState(false);const[showPasswordReset,setShowPasswordReset]=useState(false);const[resetEmail,setResetEmail]=useState('');const[resetSent,setResetSent]=useState(false);const[resetSending,setResetSending]=useState(false);const[resetError,setResetError]=useState('');
@@ -947,7 +943,7 @@ useEffect(() => {
 }, [user, organization]);
 
 
-async function loadUserData(firebaseUser){try{const userDoc=await db.collection('users').doc(firebaseUser.uid).get();if(userDoc.exists){const data=userDoc.data();setUser({uid:firebaseUser.uid,email:firebaseUser.email,...data});identifyUser(firebaseUser.uid,{email:firebaseUser.email,isPro:data.isPro||false});setName(data.name||'');setEmail(firebaseUser.email);setIsPro(data.isPro||false);setCourses(data.courses||[]);setSessions(data.sessions||[]);setDeadlines(data.deadlines||[]);setXp(data.xp||0);setGoal(data.goal||'');setWeeklyTarget(data.weeklyTarget||10);setEmailReminders(data.emailReminders||false);setSmsReminders(data.smsReminders||false);setTier(data.tier||0);setStreak(data.streak||0);setLastStudyDate(data.lastStudyDate||'');setLongestStreak(data.longestStreak||0);setUserType(data.userType||'');setUsername(data.username||'');setWeekStartDate(data.weekStartDate||getMonday());setSkills(data.skills||[]);setTotalLevel(data.totalLevel||0);setClassrooms(data.classrooms||[]);setIsTeacher(data.isTeacher||false);setTeachingClasses(data.teachingClasses||[]);setAppMode(data.appMode||'education');setIsOrgAdmin(data.isOrgAdmin||false);setThemeMode(data.isPro?data.themeMode||'light':'light');setColorTheme(data.colorTheme||'cyan');setFontFamily(data.fontFamily||'default');setLearnTokens(data.learnTokens!=null?data.learnTokens:STARTING_TOKENS);setReferralCount(data.referralCount||0);setReferralCode(data.referralCode||firebaseUser.uid.substring(0,8));
+async function loadUserData(firebaseUser){try{const userDoc=await db.collection('users').doc(firebaseUser.uid).get();if(userDoc.exists){const data=userDoc.data();setUser({uid:firebaseUser.uid,email:firebaseUser.email,...data});identifyUser(firebaseUser.uid,{isPro:data.isPro||false});setName(data.name||'');setEmail(firebaseUser.email);setIsPro(data.isPro||false);setCourses(data.courses||[]);setSessions(data.sessions||[]);setDeadlines(data.deadlines||[]);setXp(data.xp||0);setGoal(data.goal||'');setWeeklyTarget(data.weeklyTarget||10);setEmailReminders(data.emailReminders||false);setSmsReminders(data.smsReminders||false);setTier(data.tier||0);setStreak(data.streak||0);setLastStudyDate(data.lastStudyDate||'');setLongestStreak(data.longestStreak||0);setUserType(data.userType||'');setUsername(data.username||'');setWeekStartDate(data.weekStartDate||getMonday());setSkills(data.skills||[]);setTotalLevel(data.totalLevel||0);setClassrooms(data.classrooms||[]);setIsTeacher(data.isTeacher||false);setTeachingClasses(data.teachingClasses||[]);setAppMode(data.appMode||'education');setIsOrgAdmin(data.isOrgAdmin||false);setThemeMode(data.isPro?data.themeMode||'light':'light');setColorTheme(data.colorTheme||'cyan');setFontFamily(data.fontFamily||'default');setLearnTokens(data.learnTokens!=null?data.learnTokens:STARTING_TOKENS);setReferralCount(data.referralCount||0);setReferralCode(data.referralCode||firebaseUser.uid.substring(0,8));
 
 if(data.organizationId){const orgDoc=await db.collection('organizations').doc(data.organizationId).get();if(orgDoc.exists){setOrganization({id:orgDoc.id,...orgDoc.data()})}}
 
@@ -1001,7 +997,7 @@ useEffect(() => {
   }
 }, [gameActive, gameTime]);
 
-async function signup(){if(!name||!email||!pass)return;setError('');setLoading(true);try{const result=await auth.createUserWithEmailAndPassword(email,pass);const monday=getMonday();const refCode=result.user.uid.substring(0,8);await db.collection('users').doc(result.user.uid).set({name,email,isPro:false,trialStartDate:new Date().toISOString(),createdAt:new Date().toISOString(),courses:[],sessions:[],deadlines:[],xp:0,goal:'',weeklyTarget:10,streak:0,lastStudyDate:'',longestStreak:0,userType:'',username:'',weeklyMinutes:0,totalMinutes:0,weekStartDate:monday,onboardingCompleted:false,learnTokens:STARTING_TOKENS,referralCode:refCode,referralCount:0,referredBy:referredBy||null});setReferralCode(refCode);setUser({uid:result.user.uid,email,name,trialStartDate:new Date().toISOString()});setWeekStartDate(monday);setView('app');setShowUsernamePrompt(true);identifyUser(result.user.uid,{email});track('signup',{method:'email',referred:!!referredBy});await creditReferral(result.user.uid)}catch(err){console.error('Signup error:',err);let errorMsg='';if(err.code==='auth/email-already-in-use'){errorMsg='❌ Email already registered. Try logging in instead.'}else if(err.code==='auth/invalid-email'){errorMsg='❌ Invalid email address'}else if(err.code==='auth/weak-password'){errorMsg='❌ Password too weak. Use at least 6 characters.'}else if(err.code==='auth/operation-not-allowed'){errorMsg='❌ Email/password signup is disabled. Contact support.'}else{errorMsg='❌ '+err.message}setError(errorMsg)}finally{setLoading(false)}}
+async function signup(){if(!name||!email||!pass)return;setError('');setLoading(true);try{const result=await auth.createUserWithEmailAndPassword(email,pass);const monday=getMonday();const refCode=result.user.uid.substring(0,8);await db.collection('users').doc(result.user.uid).set({name,email,isPro:false,trialStartDate:new Date().toISOString(),createdAt:new Date().toISOString(),courses:[],sessions:[],deadlines:[],xp:0,goal:'',weeklyTarget:10,streak:0,lastStudyDate:'',longestStreak:0,userType:'',username:'',weeklyMinutes:0,totalMinutes:0,weekStartDate:monday,onboardingCompleted:false,learnTokens:STARTING_TOKENS,referralCode:refCode,referralCount:0,referredBy:referredBy||null});setReferralCode(refCode);setUser({uid:result.user.uid,email,name,trialStartDate:new Date().toISOString()});setWeekStartDate(monday);setView('app');setShowUsernamePrompt(true);identifyUser(result.user.uid,{});track('sign_up',{method:'email',referred:!!referredBy});await creditReferral(result.user.uid)}catch(err){console.error('Signup error:',err);let errorMsg='';if(err.code==='auth/email-already-in-use'){errorMsg='❌ Email already registered. Try logging in instead.'}else if(err.code==='auth/invalid-email'){errorMsg='❌ Invalid email address'}else if(err.code==='auth/weak-password'){errorMsg='❌ Password too weak. Use at least 6 characters.'}else if(err.code==='auth/operation-not-allowed'){errorMsg='❌ Email/password signup is disabled. Contact support.'}else{errorMsg='❌ '+err.message}setError(errorMsg)}finally{setLoading(false)}}
 
 async function login(){if(!email||!pass)return;setError('');setLoading(true);try{await auth.setPersistence(rememberMe?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);const result=await auth.signInWithEmailAndPassword(email,pass);await loadUserData(result.user);setView('app')}catch(err){console.error('Login error:',err);let errorMsg='';if(err.code==='auth/user-not-found'){errorMsg='❌ No account found with this email'}else if(err.code==='auth/wrong-password'){errorMsg='❌ Incorrect password. Try "Forgot password?" to reset.'}else if(err.code==='auth/invalid-email'){errorMsg='❌ Invalid email address'}else if(err.code==='auth/user-disabled'){errorMsg='❌ This account has been disabled'}else if(err.code==='auth/too-many-requests'){errorMsg='❌ Too many failed attempts. Try again later or reset password.'}else{errorMsg='❌ '+err.message}setError(errorMsg)}finally{setLoading(false)}}
 
@@ -2159,6 +2155,10 @@ function getTierBadge(){if(tier===0)return'';if(tier===1)return'🥈';if(tier===
 function getTierName(){if(tier===0)return'';if(tier===1)return'Silver Scholar';if(tier===2)return'Gold Scholar';if(tier===3)return'Diamond Scholar';return`${tier-2}x Diamond Scholar`}
 
 function startCheckout(type = 'pro') {
+  if (purchaseMode !== 'checkout') {
+    setPaymentError('Checkout is closed right now. Join the waitlist instead.');
+    return;
+  }
   setPaymentProcessing(true);
   setPaymentError('');
   
@@ -2186,6 +2186,7 @@ function startCheckout(type = 'pro') {
   // Append client_reference_id and prefill email
   const separator = baseLink.includes('?') ? '&' : '?';
   const paymentLink = `${baseLink}${separator}client_reference_id=${user.uid}&prefilled_email=${encodeURIComponent(user.email||email)}`;
+  track('checkout_started', {purchase_type: type === 'pro' ? 'pro' : 'tokens', pack: type});
   
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   
@@ -2349,7 +2350,13 @@ if(view==='privacy'){return(<div className={`min-h-screen ${getBgClass()} p-4 md
       </section>
 
       <section>
-        <h2 className="text-2xl font-bold text-gray-800 mt-8 mb-4">3. Contact Us</h2>
+        <h2 className="text-2xl font-bold text-gray-800 mt-8 mb-4">3. Product analytics</h2>
+        <p>If you allow analytics, we use PostHog to count visits, sign-ups, checkout starts and completed purchases, linked to your account ID. We do not record sessions, send your email address to PostHog, or use analytics for ads. Nothing is sent if you choose “No thanks” or your browser sends Global Privacy Control or Do Not Track.</p>
+        {window.LearnBotSite&&<button type="button" onClick={()=>window.LearnBotSite.resetConsent()} className="mt-2 text-cyan-600 hover:text-cyan-700 font-semibold underline">Change my analytics choice</button>}
+      </section>
+
+      <section>
+        <h2 className="text-2xl font-bold text-gray-800 mt-8 mb-4">4. Contact Us</h2>
         <p>For privacy questions, contact: trylearnbot@gmail.com</p>
       </section>
     </div>
@@ -4534,11 +4541,11 @@ return(
             <div className="flex items-center gap-3 text-white"><span className="text-lg">🏆</span><div><span className="font-bold">Pro badge on leaderboards</span><span className="text-white text-opacity-50 text-sm block">Stand out in weekly & all-time rankings</span></div></div>
           </div>
 
-          <button onClick={()=>startCheckout('pro')} disabled={paymentProcessing} className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 text-gray-900 py-4 rounded-xl font-black text-lg mb-3 hover:scale-105 transition-all shadow-lg disabled:opacity-50">{paymentProcessing?'Processing...':'Upgrade Now — $5 Lifetime'}</button>
+          {purchaseMode==='waitlist'?<div className="mb-3"><LaunchWaitlist compact source="paywall" onPrivacy={()=>{setShowPaywall(false);setView('privacy');window.scrollTo(0,0)}} /></div>:<button onClick={()=>startCheckout('pro')} disabled={paymentProcessing} className="w-full bg-gradient-to-r from-yellow-400 to-amber-500 text-gray-900 py-4 rounded-xl font-black text-lg mb-3 hover:scale-105 transition-all shadow-lg disabled:opacity-50">{paymentProcessing?'Processing...':'Upgrade Now — $5 Lifetime'}</button>}
           {isTrialActive()&&<button onClick={()=>setShowPaywall(false)} className="w-full bg-white bg-opacity-10 text-white py-3 rounded-xl font-semibold mb-2 hover:bg-opacity-20 transition-all">Continue Free Trial ({getTrialDaysLeft()} day{getTrialDaysLeft()!==1?'s':''} left)</button>}
           {paymentError&&<div className="bg-red-500 bg-opacity-20 border border-red-300 text-red-200 p-3 rounded-lg mb-3 text-sm text-center">{paymentError}</div>}
           <button onClick={()=>setShowPaywall(false)} className="w-full text-white text-sm opacity-50 hover:opacity-75 py-2">Maybe later</button>
-          <p className="text-white text-opacity-30 text-xs text-center mt-3">Secure payment via Stripe · No subscription · Cancel-proof</p>
+          <p className="text-white text-opacity-30 text-xs text-center mt-3">{purchaseMode==='waitlist'?'No payment today · We’ll email you when the offer opens':'Secure payment via Stripe · No subscription · Cancel-proof'}</p>
         </div>
       </div>
     </div>}
@@ -4605,7 +4612,7 @@ return(
 
           <div className="space-y-2">
             <h3 className="text-white font-bold text-xs uppercase tracking-wide opacity-60">Buy Token Packs</h3>
-            {[
+            {purchaseMode==='waitlist'?<p className="text-white text-opacity-60 text-xs">Token packs open with the Premium launch. Join the waitlist from the Pro offer above.</p>:[
               {tokens:50,price:'$1',label:'Starter',icon:'📦',popular:false,type:'tokens_50'},
               {tokens:200,price:'$3',label:'Value Pack',icon:'🎁',popular:true,type:'tokens_200'},
               {tokens:500,price:'$5',label:'Mega Pack',icon:'💎',popular:false,type:'tokens_500'},
