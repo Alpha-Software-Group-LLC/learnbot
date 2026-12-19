@@ -3012,12 +3012,13 @@ return(
               {/* Mini week heatmap */}
               <div className="flex gap-1 mt-3">
                 {['M','T','W','T','F','S','S'].map((day,i)=>{
-                  const weekStart=new Date(getMonday());
-                  const d=new Date(weekStart);
-                  d.setDate(d.getDate()+i);
-                  const dateStr=d.toISOString().split('T')[0];
-                  const hasSession=sessions.some(s=>s.date===dateStr);
-                  const isToday=dateStr===new Date().toISOString().split('T')[0];
+                  // This week's Monday plus i, as a calendar day where the user is. Sessions only store `time`.
+                  const d=new Date();
+                  d.setHours(0,0,0,0);
+                  d.setDate(d.getDate()-(d.getDay()+6)%7+i);
+                  const sameDay=t=>{const x=new Date(t);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth()&&x.getDate()===d.getDate()};
+                  const hasSession=sessions.some(s=>sameDay(s.time));
+                  const isToday=sameDay(Date.now());
                   return(
                     <div key={i} className="flex-1 text-center">
                       <div className="text-[10px] text-gray-600 mb-1">{day}</div>
