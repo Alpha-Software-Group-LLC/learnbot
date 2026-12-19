@@ -34,3 +34,11 @@ test('the floating mini timer moves up by the home indicator inset, as the mobil
  assert.equal(bottomPx(mobile[0],34)-bottomPx(mobile[0],0),34,'with a 34 px inset the timer moves up 34 px, as much as the bar grows');
  assert.ok(timer.includes('md:bottom-6'),'on desktop (no bar) it stays at md:bottom-6');
 });
+
+// transition-all also animates the bottom offset, so when the inset changes the bar resizes at once
+// while the timer glides for 150 ms and sits under it on the way. Only the hover scale needs a transition.
+test('the floating mini timer only animates its hover scale, so it does not glide under the bar when the inset changes',()=>{
+ const timer=classesOf(/<div onClick=\{\(\)=>setTab\('timer'\)\} className="([^"]*\bfixed\b[^"]*)"/,'the floating mini timer');
+ assert.ok(timer.includes('hover:scale-105'),'the timer still grows a little on hover');
+ assert.deepEqual(timer.filter(c=>/^transition(-|$)/.test(c)),['transition-transform'],'the only transition is on transform');
+});
