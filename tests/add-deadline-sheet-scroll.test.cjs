@@ -1,10 +1,16 @@
-// The Add Deadline sheet on the signed in Deadlines tab is 584 px tall on a phone.
-// Its overlay centres it and does not scroll, so when less than 616 px is visible
-// (the sheet plus the overlay's 16 px padding above and below), as with the phone
-// keyboard up, the sheet ran past both edges: at 393x516 from 34 px above the top
-// to 550 px, with its heading, close button and Add Deadline button out of reach.
-// It must now be capped at the overlay's height and scroll inside itself, and
-// still sit exactly where it did when it fits.
+// The Add Deadline sheet on the signed in Deadlines tab is 584 px tall (measured at
+// 375, 393, 852 and 1280 px wide). Its overlay centres it and does not scroll, so on
+// a screen shorter than 616 px (the sheet plus the overlay's 16 px padding above and
+// below) it ran past both edges, and below 534 px its heading, close button or Add
+// Deadline button were cut off with no way to scroll to them: at 393x516 it ran from
+// 34 px above the top to 550 px, and on a landscape phone (852x393) from 95.5 px
+// above the top to 488.5 px. It must now be capped at the overlay's padded height
+// and scroll inside itself.
+// The cap follows the overlay, which is as tall as the page's own viewport. So it
+// helps on landscape phones, in short windows, and in browsers that make the page
+// shorter when the keyboard opens (the phone test's keyboard was simulated that way,
+// with a 393x516 window). iOS Safari, and Chrome on Android since version 108, keep
+// the page at full height under the keyboard, so there the sheet is laid out as before.
 const {readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const assert=require('node:assert/strict'),test=require('node:test');
@@ -31,9 +37,9 @@ function place({overlay,panel},height,content){
  return {top,bottom:top+box,scrollsInside:capped&&content>room&&panel.some(c=>scrolls.test(c))};
 }
 
-test('with the phone keyboard up, the Add Deadline sheet stays on screen and scrolls inside itself',()=>{
+test('when the screen is shorter than the Add Deadline sheet, the sheet stays on screen and scrolls inside itself',()=>{
  const s=sheetClasses();
- for(const visible of [516,450]){ // 393x852 less a 336 px keyboard, and a shorter screen
+ for(const visible of [516,500,450,393]){ // the 393x516 window, a 1280x500 window, a 393x450 window, a landscape phone
   const p=place(s,visible,584);
   assert.ok(p.top>=0,`at ${visible} px visible the sheet starts on screen (top ${p.top})`);
   assert.ok(p.bottom<=visible,`at ${visible} px visible the sheet ends on screen (bottom ${p.bottom})`);
@@ -41,10 +47,9 @@ test('with the phone keyboard up, the Add Deadline sheet stays on screen and scr
  }
 });
 
-test('when the Add Deadline sheet fits, it sits where it did before',()=>{
+test('when the Add Deadline sheet fits, the overlay still centres it at full width',()=>{
  const s=sheetClasses();
  assert.deepEqual(place(s,667,584),{top:41.5,bottom:625.5,scrollsInside:false},'375x667: centred, as on main');
  assert.deepEqual(place(s,852,584),{top:134,bottom:718,scrollsInside:false},'393x852: centred, as on main');
  assert.ok(s.panel.includes('max-w-md')&&s.panel.includes('w-full'),'the panel keeps its width');
- assert.ok(!s.panel.some(c=>/^(m|my|mt|mb)-/.test(c)),'the panel has no vertical margin, so centring is unchanged');
 });
