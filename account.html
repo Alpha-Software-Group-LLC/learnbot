@@ -4664,6 +4664,8 @@ return(
     
     
   </div>
+  {/* The mobile bottom bar adds the home indicator inset (safe-area-bottom) to its height, so leave the same inset below the content or its end hides under the bar on iPhone */}
+  <div className="md:hidden safe-area-bottom" aria-hidden="true"></div>
 </div>
 )}
 
