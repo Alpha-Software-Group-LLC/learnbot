@@ -1,19 +1,4 @@
-import admin from 'firebase-admin';
-
-// Initialize Firebase Admin (uses GOOGLE_APPLICATION_CREDENTIALS env var or explicit config)
-if (!admin.apps.length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_KEY
-    ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY)
-    : null;
-
-  admin.initializeApp(
-    serviceAccount
-      ? { credential: admin.credential.cert(serviceAccount) }
-      : { projectId: process.env.FIREBASE_PROJECT_ID || 'learnbot-93edf' }
-  );
-}
-
-const db = admin.firestore();
+import { rpc, verifyUser } from './_supabase.js';
 
 // In-memory rate limiting (resets when serverless function cold starts, which is fine)
 const globalCounter = { count: 0, resetDate: '' };
@@ -24,20 +9,6 @@ const DAILY_GLOBAL_BUDGET = parseInt(process.env.DAILY_API_BUDGET) || 2000;
 const USER_HOURLY_LIMIT = parseInt(process.env.USER_HOURLY_LIMIT) || 10;
 const KILL_SWITCH = process.env.API_KILL_SWITCH === 'true';
 
-async function verifyAuth(req) {
-  const authHeader = req.headers['authorization'];
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return null;
-  }
-  try {
-    const token = authHeader.split('Bearer ')[1];
-    const decoded = await admin.auth().verifyIdToken(token);
-    return decoded;
-  } catch (err) {
-    console.error('Auth verification failed:', err.message);
-    return null;
-  }
-}
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -53,7 +24,7 @@ export default async function handler(req, res) {
   }
 
   // === AUTH VERIFICATION ===
-  const authUser = await verifyAuth(req);
+  const authUser = await verifyUser(req);
   if (!authUser) {
     return res.status(401).json({ error: 'Please log in to use the AI coach.' });
   }
@@ -72,20 +43,14 @@ export default async function handler(req, res) {
   // Quizzes & flashcards are heavier, so they cost more. Pro users are unlimited.
   // Tokens are reserved atomically here and refunded below if the AI call fails.
   const tokenCost = (mode === 'quiz' || mode === 'flashcards') ? 2 : 1;
-  const userRef = db.collection('users').doc(verifiedUid);
   let isProUser = false;
   let tokensRemaining = null;
   try {
-    await db.runTransaction(async (tx) => {
-      const snap = await tx.get(userRef);
-      if (!snap.exists) throw { code: 'NO_USER' };
-      const data = snap.data();
-      if (data.isPro) { isProUser = true; return; }
-      const balance = typeof data.learnTokens === 'number' ? data.learnTokens : 0;
-      if (balance < tokenCost) throw { code: 'INSUFFICIENT', balance };
-      tokensRemaining = balance - tokenCost;
-      tx.update(userRef, { learnTokens: tokensRemaining, updatedAt: new Date().toISOString() });
-    });
+    // One locked database call: Pro spends nothing, otherwise the balance must cover the cost.
+    const spent = await rpc('lb_spend_tokens', { p_uid: verifiedUid, p_cost: tokenCost });
+    if (!spent.ok) throw { code: spent.reason, balance: spent.balance };
+    if (spent.isPro) isProUser = true;
+    else tokensRemaining = spent.balance;
   } catch (e) {
     if (e && e.code === 'INSUFFICIENT') {
       return res.status(402).json({ error: 'Not enough tokens for this action. Earn more by studying or grab a token pack.', tokensRemaining: e.balance });
@@ -101,11 +66,7 @@ export default async function handler(req, res) {
   const refundTokens = async () => {
     if (isProUser || tokensRemaining === null) return;
     try {
-      await userRef.update({
-        learnTokens: admin.firestore.FieldValue.increment(tokenCost),
-        updatedAt: new Date().toISOString()
-      });
-      tokensRemaining += tokenCost;
+      tokensRemaining = await rpc('lb_add_tokens', { p_uid: verifiedUid, p_amount: tokenCost });
     } catch (refundErr) {
       console.error('Token refund failed:', refundErr.message);
     }
