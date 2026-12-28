@@ -96,7 +96,8 @@ export default async function handler(req, res) {
   const systemPrompt = prompts[mode];
   if (!systemPrompt) return res.status(400).json({ error: 'Invalid mode' });
 
-  const maxTokens = (mode === 'quiz' || mode === 'flashcards') ? 1500 : 800;
+  // The model thinks before it answers, and thinking counts toward this limit.
+  const maxTokens = 6000;
 
   try {
     const response = await fetch('https://api.anthropic.com/v1/messages', {
@@ -104,11 +105,15 @@ export default async function handler(req, res) {
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
+        'anthropic-version': '2023-06-01',
+        'anthropic-beta': 'server-side-fallback-2026-07-01'
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
+        model: 'claude-sonnet-5-6',
         max_tokens: maxTokens,
+        output_config: { effort: 'low' },
+        // If the model declines, another one answers in the same request.
+        fallbacks: 'default',
         messages: [{ role: 'user', content: systemPrompt }]
       })
     });
@@ -127,8 +132,13 @@ export default async function handler(req, res) {
     // Log for monitoring
     const inTok = data.usage?.input_tokens || 0;
     const outTok = data.usage?.output_tokens || 0;
-    const cost = (inTok * 3 + outTok * 15) / 1000000;
+    const cost = (inTok * 2 + outTok * 10) / 1000000;
     console.log(`[AI] ${mode} user=${verifiedUid.substring(0,8)} cost=$${cost.toFixed(4)} daily=${globalCounter.count}/${DAILY_GLOBAL_BUDGET}`);
+
+    if (data.stop_reason !== 'end_turn') {
+      console.error('Anthropic stopped early:', data.stop_reason);
+      return res.status(500).json({ error: 'AI could not finish that one. Try rewording it.' });
+    }
 
     let parsed;
     try {
