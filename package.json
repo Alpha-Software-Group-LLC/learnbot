@@ -1,8 +1,13 @@
 {
   "name": "learnbot",
   "private": true,
+  "scripts": {
+    "test": "node --test tests/*.cjs tests/*.mjs"
+  },
   "dependencies": {
-    "firebase-admin": "^12.0.0",
     "stripe": "^14.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17"
   }
 }

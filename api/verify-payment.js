@@ -1,20 +1,5 @@
 import Stripe from 'stripe';
-import admin from 'firebase-admin';
-
-// Initialize Firebase Admin
-if (!admin.apps.length) {
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_KEY
-    ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY)
-    : null;
-
-  admin.initializeApp(
-    serviceAccount
-      ? { credential: admin.credential.cert(serviceAccount) }
-      : { projectId: process.env.FIREBASE_PROJECT_ID || 'learnbot-93edf' }
-  );
-}
-
-const db = admin.firestore();
+import { rpc, verifyUser, getUserData } from './_supabase.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -24,25 +9,22 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  // Verify Firebase auth token
-  const authHeader = req.headers['authorization'];
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  // Verify the Supabase access token
+  const authUser = await verifyUser(req);
+  if (!authUser) {
     return res.status(401).json({ error: 'Not authenticated' });
   }
-
-  let verifiedUid;
-  try {
-    const token = authHeader.split('Bearer ')[1];
-    const decoded = await admin.auth().verifyIdToken(token);
-    verifiedUid = decoded.uid;
-  } catch (err) {
-    console.error('Auth verification failed:', err.message);
-    return res.status(401).json({ error: 'Invalid auth token' });
-  }
+  const verifiedUid = authUser.uid;
 
   // Check if user is already Pro
-  const userDoc = await db.collection('users').doc(verifiedUid).get();
-  if (userDoc.exists && userDoc.data().isPro) {
+  let userData;
+  try {
+    userData = await getUserData(verifiedUid);
+  } catch (err) {
+    console.error('User read failed:', err.message);
+    return res.status(500).json({ error: 'Payment verification failed' });
+  }
+  if (userData?.isPro) {
     return res.status(200).json({ isPro: true, alreadyPro: true });
   }
 
@@ -69,63 +51,33 @@ export default async function handler(req, res) {
       return res.status(200).json({ isPro: false, message: 'No completed payment found' });
     }
 
-    // Payment confirmed — check if it's a token purchase or Pro upgrade
+    // Payment confirmed: record it once. The webhook may already have done so.
     const metadata = userSession.metadata || {};
+    const isTokens = metadata.type === 'tokens';
+    const tokenAmount = parseInt(metadata.tokens) || 50;
+    const result = await rpc('lb_record_payment', {
+      p_session_id: userSession.id,
+      p_uid: verifiedUid,
+      p_type: isTokens ? 'tokens' : 'pro',
+      p_tokens: isTokens ? tokenAmount : null,
+      p_amount: userSession.amount_total,
+      p_currency: userSession.currency,
+      p_email: userSession.customer_details?.email || ''
+    });
 
-    if (metadata.type === 'tokens') {
-      const tokenAmount = parseInt(metadata.tokens) || 50;
-      const currentTokens = userDoc.exists ? (userDoc.data().learnTokens || 0) : 0;
-
-      // Check if we already credited this session
-      const paymentDoc = await db.collection('payments').doc(userSession.id).get();
-      if (paymentDoc.exists) {
+    if (result.reason === 'NO_USER') {
+      return res.status(404).json({ error: 'User account not found.' });
+    }
+    if (isTokens) {
+      if (!result.recorded) {
         return res.status(200).json({ isPro: false, tokensAdded: false, message: 'Already credited' });
       }
-
-      await db.collection('users').doc(verifiedUid).update({
-        learnTokens: currentTokens + tokenAmount,
-        updatedAt: new Date().toISOString()
-      });
-
-      await db.collection('payments').doc(userSession.id).set({
-        userId: verifiedUid,
-        type: 'tokens',
-        tokens: tokenAmount,
-        amount: userSession.amount_total,
-        currency: userSession.currency,
-        status: 'completed',
-        stripeSessionId: userSession.id,
-        createdAt: new Date().toISOString()
-      });
-
       return res.status(200).json({ isPro: false, tokensAdded: true, tokens: tokenAmount });
     }
-
-    // Pro upgrade — check if already processed
-    const paymentDoc = await db.collection('payments').doc(userSession.id).get();
-    if (!paymentDoc.exists) {
-      await db.collection('users').doc(verifiedUid).update({
-        isPro: true,
-        upgradeDate: new Date().toISOString(),
-        stripeSessionId: userSession.id,
-        updatedAt: new Date().toISOString()
-      });
-
-      await db.collection('payments').doc(userSession.id).set({
-        userId: verifiedUid,
-        type: 'pro',
-        amount: userSession.amount_total,
-        currency: userSession.currency,
-        status: 'completed',
-        stripeSessionId: userSession.id,
-        createdAt: new Date().toISOString()
-      });
-    }
-
     return res.status(200).json({ isPro: true });
 
   } catch (err) {
-    console.error('Stripe verification error:', err);
+    console.error('Stripe verification error:', err.message);
     return res.status(500).json({ error: 'Payment verification failed' });
   }
 }
