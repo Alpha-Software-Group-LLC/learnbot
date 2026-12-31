@@ -1,0 +1,21 @@
+# Settings for the secret scan (.github/workflows/security.yml).
+# All the default rules, except for browser values that are public by design:
+# every visitor's browser receives them. Add to this list only with a reason,
+# and never to quiet a real key. A real key gets replaced.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Browser values that are public by design"
+regexes = [
+  # The Firebase web app's identifier. This matches that one value only, so
+  # any other Google key is still reported.
+  '''^AIzaSyC7km[A-Za-z0-9_-]{25}oWwM$''',
+  # Stripe publishable keys, made for use in a web page. Stripe secret keys
+  # start with sk_ or rk_ and are still reported.
+  '''^pk_(live|test)_[A-Za-z0-9]{20,}$''',
+  # Supabase publishable keys, made for the same use. Supabase secret keys
+  # start with sb_secret_ and don't match this.
+  '''^sb_publishable_[A-Za-z0-9_-]{20,}$''',
+]
